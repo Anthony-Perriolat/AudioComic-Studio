@@ -1,0 +1,14 @@
+# Wrapper API
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+
+# Audio I/O
+soundfile==0.12.1
+numpy==1.26.4
+
+# Voice engines are installed lazily by the engine adapter selected via
+# the TTS_ENGINE env var (kokoro or f5). Add them here once the choice is
+# locked in to bake the weights into the image.
+# kokoro-tts
+# f5-tts

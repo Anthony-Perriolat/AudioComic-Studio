@@ -1,0 +1,70 @@
+version: "3.9"
+
+# AudioComic Studio
+# Orchestrates 3 services:
+#   - frontend : web UI (timeline editor, uploads)
+#   - backend  : FastAPI app (ingestion, DeepSeek orchestration, mixing)
+#   - tts      : local voice cloning engine (Kokoro-TTS / F5-TTS)
+#
+# Shared persistent storage lives in ./data and is mounted into the
+# services that need it. The TTS engine only needs access to the voice
+# reference samples + a write area for synthesized clips.
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: audiocomic-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: audiocomic-backend
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL:-deepseek-chat}
+      - TTS_BASE_URL=http://tts:8001
+      - DATA_DIR=/data
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/data
+      - ./backend/app:/app/app  # hot-reload during dev; remove for prod image
+    depends_on:
+      - tts
+    restart: unless-stopped
+
+  tts:
+    build:
+      context: ./tts
+      dockerfile: Dockerfile
+    container_name: audiocomic-tts
+    ports:
+      - "${TTS_PORT:-8001}:8001"
+    environment:
+      - TTS_ENGINE=${TTS_ENGINE:-kokoro}     # kokoro | f5
+      - MODEL_CACHE_DIR=/models
+    volumes:
+      - ./data/voices:/data/voices:ro        # reference samples for cloning
+      - ./data/tts_out:/data/tts_out         # synthesized clips
+      - tts-models:/models                   # downloaded weights cache
+    # GPU is optional; uncomment if a CUDA host is available.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  tts-models:

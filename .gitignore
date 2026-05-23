@@ -1,0 +1,39 @@
+# Env
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+build/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Runtime data (audio/pdf uploads, generated clips, model caches)
+data/uploads/*
+!data/uploads/.gitkeep
+data/voices/*
+!data/voices/.gitkeep
+data/timelines/*
+!data/timelines/.gitkeep
+data/tts_out/*
+!data/tts_out/.gitkeep
+data/output/*
+!data/output/.gitkeep
+data/separated/*
+!data/separated/.gitkeep
